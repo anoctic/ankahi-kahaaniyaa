@@ -8,6 +8,7 @@ export const SITE_CONFIG = {
   brandName: 'Ankahi Kahaaniyaa',
   brandFirst: 'Ankahi',
   brandSecond: 'Kahaaniyaa',
+  logoUrl: '',
   tagline: 'Har kahani ke peeche ek kyu',
   email: 'ankahikahaaniyaa@gmail.com',
   whatsappNumber: '919999999999',

@@ -125,9 +125,9 @@ export function displayTitleSvg(word1, word2 = '', mode = 'cream-gold', viewBox 
   </svg>`;
 }
 
-export function footerWordmarkSvg() {
+export function footerWordmarkSvg(first = 'Ankahi', second = 'Kahaaniyaa') {
   return `
-  <svg class="foot-svg-wordmark" viewBox="0 0 880 155" role="img" aria-label="Ankahi Kahaaniyaa">
+  <svg class="foot-svg-wordmark" viewBox="0 0 880 155" role="img" aria-label="${first} ${second}">
     <defs>
       <linearGradient id="fw-gold" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#ffe159"/>
@@ -140,8 +140,8 @@ export function footerWordmarkSvg() {
     </defs>
     <g font-family="'Khand', Impact, sans-serif" font-weight="700" text-anchor="middle" stroke="#0a0302" stroke-width="14" paint-order="stroke fill" stroke-linejoin="round">
       <text x="440" y="118" font-size="112">
-        <tspan fill="url(#fw-gold)">Ankahi </tspan>
-        <tspan fill="url(#fw-cream)">Kahaaniyaa</tspan>
+        <tspan fill="url(#fw-gold)">${first} </tspan>
+        <tspan fill="url(#fw-cream)">${second}</tspan>
       </text>
     </g>
   </svg>`;

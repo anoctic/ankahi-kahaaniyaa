@@ -37,6 +37,7 @@ export async function loadLiveSiteData() {
       SITE_CONFIG.brandName = s.brand_name || SITE_CONFIG.brandName;
       SITE_CONFIG.brandFirst = s.brand_first || SITE_CONFIG.brandFirst;
       SITE_CONFIG.brandSecond = s.brand_second || SITE_CONFIG.brandSecond;
+      SITE_CONFIG.logoUrl = s.logo_url || '';
       SITE_CONFIG.tagline = s.tagline || SITE_CONFIG.tagline;
       SITE_CONFIG.email = s.email || SITE_CONFIG.email;
       SITE_CONFIG.whatsappNumber = s.whatsapp_number || SITE_CONFIG.whatsappNumber;

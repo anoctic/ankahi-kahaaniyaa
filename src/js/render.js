@@ -31,7 +31,7 @@ export function renderChrome(cfg = SITE_CONFIG) {
         .join('')}
     </div>
     <a class="brand-link" href="#home" aria-label="${cfg.brandName} Home">
-      <span class="brand-logo-wrap">${brandLogoSvg(40)}</span>
+      <span class="brand-logo-wrap">${cfg.logoUrl ? `<img src="${cfg.logoUrl}" alt="${cfg.brandName}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : brandLogoSvg(40)}</span>
       <span class="brand-name-text">${cfg.brandName}</span>
     </a>
     <div class="tools" role="group" aria-label="Page controls">
@@ -62,7 +62,7 @@ export function renderChrome(cfg = SITE_CONFIG) {
   const footer = document.getElementById('footer');
   footer.innerHTML = `
     <div class="wrap">
-      ${footerWordmarkSvg()}
+      ${footerWordmarkSvg(cfg.brandFirst, cfg.brandSecond)}
       <div class="soc" style="justify-content:center; margin: 14px 0;">
         ${cfg.socials
           .map(
@@ -229,7 +229,7 @@ export function renderHomeView(data = HOME_DATA) {
 
     <section class="sec reveal" id="about">
       <div class="wrap" style="text-align:center; max-width:680px;">
-        <div style="margin:0 auto 14px; width:68px;">${brandLogoSvg(68)}</div>
+        <div style="margin:0 auto 14px; width:68px; height:68px;">${SITE_CONFIG.logoUrl ? `<img src="${SITE_CONFIG.logoUrl}" alt="${SITE_CONFIG.brandName}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : brandLogoSvg(68)}</div>
         <h2>${aboutSection.title}</h2>
         <p style="font: 500 1.15rem/1.6 var(--katha); color: var(--malai);">${aboutSection.text}</p>
       </div>

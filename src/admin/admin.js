@@ -407,13 +407,31 @@ async function loadContentTab(body) {
 
   const secMap = Object.fromEntries(sections.map((s) => [s.key, s.data_json]));
   const hero = secMap.home_hero || {};
+  const brands = secMap.brands_section || {};
+  const about = secMap.about_section || {};
 
   body.innerHTML = `
     <form id="hero-edit-form" class="adm-card">
-      <h3 style="margin-top:0;">Home Hero</h3>
+      <h3 style="margin-top:0;">Home Hero (Main Photo &amp; Text)</h3>
       <label class="adm-label">Subtext<textarea class="field-textarea" name="subtext">${hero.subtext || ''}</textarea></label>
-      <label class="adm-label">Hero Image URL<input class="field-input" name="image" value="${hero.image || '/media/hero-home.jpg'}" /></label>
-      <button type="submit" class="adm-btn">Save Hero</button>
+      <div class="adm-grid">
+        <label class="adm-label">Primary Button<input class="field-input" name="primaryLabel" value="${hero.primaryLabel || 'Reels dekhein'}" /></label>
+        <label class="adm-label">Secondary Button<input class="field-input" name="secondaryLabel" value="${hero.secondaryLabel || 'Skill Store'}" /></label>
+      </div>
+      <label class="adm-label">Hero Image URL<input class="field-input" name="image" id="hero-img-inp" value="${hero.image || '/media/hero-home.jpg'}" /></label>
+      <div class="adm-row">
+        <label style="font-size:0.82rem; color:var(--dim);">Upload New Hero Photo: <input type="file" id="hero-img-up" accept="image/*" /></label>
+        <button type="submit" class="adm-btn">Save Hero</button>
+      </div>
+    </form>
+
+    <form id="brands-edit-form" class="adm-card">
+      <h3 style="margin-top:0;">Brands Section &amp; About</h3>
+      <label class="adm-label">Brands Heading<input class="field-input" name="b_title" value="${brands.title || 'Brands ke liye reels'}" /></label>
+      <label class="adm-label">Stats (JSON)<textarea class="field-textarea" name="b_stats" style="min-height:110px;">${JSON.stringify(brands.stats || [], null, 2)}</textarea></label>
+      <label class="adm-label">About Title<input class="field-input" name="a_title" value="${about.title || ''}" /></label>
+      <label class="adm-label">About Text<textarea class="field-textarea" name="a_text">${about.text || ''}</textarea></label>
+      <button type="submit" class="adm-btn">Save Brands &amp; About</button>
     </form>
 
     <form id="faq-edit-form" class="adm-card">
@@ -431,15 +449,55 @@ async function loadContentTab(body) {
     `).join('')}
   `;
 
+  body.querySelector('#hero-img-up')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const path = `uploads/hero-${Date.now()}-${file.name}`;
+    const { error } = await supabase.storage.from('site-media').upload(path, file, { upsert: true });
+    if (error) return showToast(error.message);
+    const { data: pub } = supabase.storage.from('site-media').getPublicUrl(path);
+    body.querySelector('#hero-img-inp').value = pub.publicUrl;
+    showToast('Hero photo uploaded — ab Save Hero dabaa dein!');
+  });
+
   body.querySelector('#hero-edit-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
     await supabase.from('site_sections').upsert({
       key: 'home_hero',
-      data_json: { ...hero, subtext: fd.get('subtext'), image: fd.get('image') },
+      data_json: {
+        ...hero,
+        subtext: fd.get('subtext'),
+        image: fd.get('image'),
+        primaryLabel: fd.get('primaryLabel'),
+        secondaryLabel: fd.get('secondaryLabel'),
+      },
       updated_at: new Date().toISOString(),
     });
     showToast('Hero updated!');
+  });
+
+  body.querySelector('#brands-edit-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      const parsedStats = JSON.parse(fd.get('b_stats'));
+      await Promise.all([
+        supabase.from('site_sections').upsert({
+          key: 'brands_section',
+          data_json: { ...brands, title: fd.get('b_title'), stats: parsedStats },
+          updated_at: new Date().toISOString(),
+        }),
+        supabase.from('site_sections').upsert({
+          key: 'about_section',
+          data_json: { title: fd.get('a_title'), text: fd.get('a_text') },
+          updated_at: new Date().toISOString(),
+        }),
+      ]);
+      showToast('Brands & About updated!');
+    } catch {
+      showToast('Invalid JSON in Stats!');
+    }
   });
 
   body.querySelector('#faq-edit-form')?.addEventListener('submit', async (e) => {
@@ -544,11 +602,16 @@ async function loadMediaTab(body) {
 async function loadSettingsTab(body) {
   const { data: s } = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle();
   const cfg = s || {};
+  const socials = Array.isArray(cfg.socials_json) ? cfg.socials_json : [];
+  const getSoc = (id) => socials.find((x) => x.id === id)?.href || '';
+
   body.innerHTML = `
     <form id="settings-form" class="adm-card">
-      <h3 style="margin-top:0;">Brand, UPI Payment &amp; Contact Settings</h3>
+      <h3 style="margin-top:0;">Brand, Logo/Photo, Header/Footer &amp; UPI Settings</h3>
       <div class="adm-grid">
-        <label class="adm-label">Brand Name<input class="field-input" name="brand_name" value="${cfg.brand_name || 'Ankahi Kahaaniyaa'}" /></label>
+        <label class="adm-label">Header Brand Name<input class="field-input" name="brand_name" value="${cfg.brand_name || 'Ankahi Kahaaniyaa'}" /></label>
+        <label class="adm-label">Footer Word 1 (Amber)<input class="field-input" name="brand_first" value="${cfg.brand_first || 'Ankahi'}" /></label>
+        <label class="adm-label">Footer Word 2 (Cream)<input class="field-input" name="brand_second" value="${cfg.brand_second || 'Kahaaniyaa'}" /></label>
         <label class="adm-label">Email<input class="field-input" name="email" value="${cfg.email || ''}" /></label>
         <label class="adm-label">WhatsApp Number<input class="field-input" name="whatsapp_number" value="${cfg.whatsapp_number || ''}" /></label>
         <label class="adm-label">UPI ID (Dynamic QR)<input class="field-input" name="upi_id" value="${cfg.upi_id || ''}" placeholder="yourname@upi" /></label>
@@ -560,23 +623,58 @@ async function loadSettingsTab(body) {
           </select>
         </label>
       </div>
+      <label class="adm-label">Profile Photo / Logo URL<input class="field-input" name="logo_url" id="logo-url-inp" value="${cfg.logo_url || ''}" placeholder="Leave blank for default circular emblem" /></label>
+      <div class="adm-row" style="margin-bottom:12px;">
+        <label style="font-size:0.82rem; color:var(--dim);">Upload Profile Photo / Logo: <input type="file" id="logo-up-inp" accept="image/*" /></label>
+      </div>
+      <div class="adm-grid">
+        <label class="adm-label">YouTube URL<input class="field-input" name="yt_url" value="${getSoc('youtube')}" /></label>
+        <label class="adm-label">Instagram URL<input class="field-input" name="ig_url" value="${getSoc('instagram')}" /></label>
+        <label class="adm-label">Facebook URL<input class="field-input" name="fb_url" value="${getSoc('facebook')}" /></label>
+      </div>
+      <label class="adm-label">SEO Page Title<input class="field-input" name="seo_title" value="${cfg.seo_title || ''}" /></label>
+      <label class="adm-label">Footer Copyright<input class="field-input" name="copyright" value="${cfg.copyright || ''}" /></label>
+      <label class="adm-label">Footer Disclaimer<textarea class="field-textarea" name="disclaimer">${cfg.disclaimer || ''}</textarea></label>
       <div class="adm-row" style="margin-top:14px;">
-        <button type="submit" class="adm-btn">Save Settings</button>
+        <button type="submit" class="adm-btn">Save All Settings</button>
         <button type="button" class="adm-btn sec" id="json-backup-btn">Export JSON Backup</button>
       </div>
     </form>
   `;
 
+  body.querySelector('#logo-up-inp')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const path = `uploads/logo-${Date.now()}-${file.name}`;
+    const { error } = await supabase.storage.from('site-media').upload(path, file, { upsert: true });
+    if (error) return showToast(error.message);
+    const { data: pub } = supabase.storage.from('site-media').getPublicUrl(path);
+    body.querySelector('#logo-url-inp').value = pub.publicUrl;
+    showToast('Logo uploaded — ab Save All Settings dabaa dein!');
+  });
+
   body.querySelector('#settings-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    const socials_json = [
+      { id: 'youtube', label: 'YouTube par dekhein', href: fd.get('yt_url'), color: '#ff2b2b' },
+      { id: 'instagram', label: 'Instagram par follow karein', href: fd.get('ig_url'), color: '#f74c8c' },
+      { id: 'facebook', label: 'Facebook par juden', href: fd.get('fb_url'), color: '#3b82f6' },
+    ];
     const { error } = await supabase.from('site_settings').update({
       brand_name: fd.get('brand_name'),
+      brand_first: fd.get('brand_first'),
+      brand_second: fd.get('brand_second'),
+      logo_url: fd.get('logo_url'),
       email: fd.get('email'),
       whatsapp_number: fd.get('whatsapp_number'),
       upi_id: fd.get('upi_id'),
       upi_payee_name: fd.get('upi_payee_name'),
       payments_enabled: fd.get('payments_enabled') === 'true',
+      socials_json,
+      seo_title: fd.get('seo_title'),
+      copyright: fd.get('copyright'),
+      disclaimer: fd.get('disclaimer'),
       updated_at: new Date().toISOString(),
     }).eq('id', 1);
     if (error) return showToast(error.message);
