@@ -1,0 +1,103 @@
+.adm-shell {
+  min-height: 100dvh;
+  background: #070a1a;
+  color: #edf0fc;
+  font-family: var(--body);
+  padding: 16px 16px 80px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.adm-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 16px;
+}
+.adm-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+}
+.adm-tab {
+  padding: 9px 15px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #edf0fc;
+  font: 600 0.84rem/1 var(--btn);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.adm-tab.active {
+  background: var(--sona);
+  color: #1d1206;
+  border-color: var(--sona);
+}
+.adm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.adm-stat {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 16px;
+}
+.adm-stat.warn {
+  border-color: var(--sona);
+  background: rgba(255, 198, 31, 0.12);
+}
+.adm-stat b {
+  display: block;
+  font: 700 2rem/1 var(--cover);
+  color: var(--sona);
+}
+.adm-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.adm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.adm-btn {
+  padding: 9px 16px;
+  border-radius: 99px;
+  border: 0;
+  font: 600 0.84rem/1 var(--btn);
+  cursor: pointer;
+  background: var(--sona);
+  color: #1d1206;
+}
+.adm-btn.sec {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.adm-btn.red {
+  background: #b7241a;
+  color: #fff;
+}
+.adm-btn.green {
+  background: #16a34a;
+  color: #fff;
+}
+.adm-label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--dim);
+  margin-bottom: 12px;
+}

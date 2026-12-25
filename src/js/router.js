@@ -12,16 +12,16 @@ import {
 import { initMythologyTools } from './prompts.js';
 import { setBgMood } from './bg.js';
 import { setTouchMood } from './touch.js';
+import { renderOrderStatusView } from './checkout.js';
 
 const HOME_ANCHORS = new Set(['home', 'reels', 'brands', 'faq', 'creators', 'about', 'sawaal']);
-const MYTH_ANCHORS = new Set(['mythology', 'skill', 'script', 'voice', 'reel', 'styles', 'caption', 'zaroori', 'master', 'mskill']);
+const MYTH_ANCHORS = new Set(['mythology', 'mskill', 'skill', 'script', 'awaaz', 'voice', 'reel', 'styles', 'caption', 'zaroori', 'master']);
 const LEGAL_ANCHORS = new Set(['terms', 'privacy', 'refund', 'copyright']);
 const HORROR3D_ANCHORS = new Set(['horror-3d', 'packs', 'sample-3d']);
 
 let currentRenderedView = null;
 let toastTimer = null;
 
-// History depth tracking for back/forward disabled states
 let histPos = Number(sessionStorage.getItem('kg_pos') || '0');
 let histMax = Number(sessionStorage.getItem('kg_max') || '0');
 
@@ -58,6 +58,12 @@ function positionDockThumb(dockEl, activeLink) {
 function setActiveDock(navId) {
   const dock = document.getElementById('maindock');
   if (!dock) return;
+  if (!navId) {
+    dock.classList.add('no-active');
+    dock.querySelectorAll('a').forEach((a) => a.classList.remove('active'));
+    return;
+  }
+  dock.classList.remove('no-active');
   let activeLink = null;
   dock.querySelectorAll('a').forEach((a) => {
     const isMatch = a.dataset.nav === navId;
@@ -100,7 +106,6 @@ function bindCopyButtons() {
       try {
         await navigator.clipboard.writeText(text);
       } catch {
-        // Fallback for non-HTTPS contexts
         const ta = document.createElement('textarea');
         ta.value = text;
         document.body.appendChild(ta);
@@ -133,29 +138,53 @@ function bindViewInteractions(viewName) {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.08 }
     );
     reveals.forEach((el) => io.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add('in'));
   }
 
-  // Pause/play toggles on 9:16 sample cards
-  document.querySelectorAll('.sample-916 .rok').forEach((btn) => {
+  // Real <video> pause/play toggles (.rok)
+  document.querySelectorAll('.rok').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const card = btn.closest('.sample-916');
-      const paused = card.classList.toggle('paused');
-      btn.innerHTML = iconSvg(paused ? 'play' : 'pause', 18);
-      showToast(paused ? 'Preview roka gaya' : 'Preview chal raha hai');
+      const container = btn.closest('.hero-art, .reel');
+      const vid = container ? container.querySelector('video') : null;
+      if (!vid) return;
+      if (vid.paused) {
+        vid.play();
+        btn.innerHTML = iconSvg('pause', 18);
+        showToast('Video chal raha hai');
+      } else {
+        vid.pause();
+        btn.innerHTML = iconSvg('play', 18);
+        showToast('Video roka gaya');
+      }
     });
   });
 
-  // Download ZIP buttons (client-side starter pack download)
+  // Download ZIP buttons
   document.querySelectorAll('[data-download]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const fname = btn.dataset.download || 'kyu-gatha-skill.zip';
+    btn.addEventListener('click', async () => {
+      const fname = btn.dataset.download || 'ankahi-kahaaniyaa-skill.zip';
+      const slug = fname.includes('2d') ? 'horror-2d-free' : 'mythology-free';
+      try {
+        const r = await fetch('/api/track-free-download', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug }),
+        });
+        const d = await r.json();
+        if (r.ok && d.downloadUrl) {
+          window.open(d.downloadUrl, '_blank', 'noopener');
+          showToast(`${fname} download shuru ho gaya!`);
+          return;
+        }
+      } catch {
+        // Fallback to client-side starter download if offline
+      }
       const blob = new Blob(
-        [`Kyu Gatha Skill Starter (${fname})\nUse this with Claude to generate 9:16 animated reels.`],
+        [`Ankahi Kahaaniyaa Skill Starter (${fname})\nUse this with Claude to generate 9:16 animated reels.`],
         { type: 'application/zip' }
       );
       const url = URL.createObjectURL(blob);
@@ -168,7 +197,7 @@ function bindViewInteractions(viewName) {
     });
   });
 
-  // Store coming-soon moons
+  // Store coming-soon crescent moons
   document.querySelectorAll('.moon[data-soon]').forEach((btn) => {
     btn.addEventListener('click', () => {
       btn.classList.toggle('peeking');
@@ -176,7 +205,7 @@ function bindViewInteractions(viewName) {
     });
   });
 
-  // 3D Horror pack selector + placeholder checkout modal
+  // 3D Horror pack selector (₹499 preselected first, ₹299 second, ₹999 third)
   if (viewName === 'horror-3d') {
     const packBtns = document.querySelectorAll('.pk[data-pack-idx]');
     const pdTitle = document.getElementById('pd-title');
@@ -184,38 +213,23 @@ function bindViewInteractions(viewName) {
     const pdList = document.getElementById('pd-list');
     const buyBtn = document.getElementById('buy-pack-btn');
     const buyLabel = document.getElementById('buy-pack-label');
-    let selectedPack = HORROR_3D_DATA.packs[1];
+    let selectedPack = HORROR_3D_DATA.packs[0];
 
     packBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.packIdx);
         selectedPack = HORROR_3D_DATA.packs[idx];
         packBtns.forEach((b, i) => b.setAttribute('aria-checked', i === idx ? 'true' : 'false'));
-        if (pdTitle) pdTitle.textContent = `${selectedPack.name} — ${selectedPack.price}`;
+        if (pdTitle) pdTitle.textContent = `${selectedPack.name} — ${selectedPack.priceText}`;
         if (pdDesc) pdDesc.textContent = selectedPack.desc;
         if (pdList) pdList.innerHTML = selectedPack.features.map((f) => `<li>${f}</li>`).join('');
-        if (buyLabel) buyLabel.textContent = `Abhi khareedein (${selectedPack.price})`;
+        if (buyLabel) buyLabel.textContent = `Abhi khareedein, ${selectedPack.priceText}`;
       });
     });
 
     if (buyBtn) {
       buyBtn.addEventListener('click', () => {
-        const dlg = document.getElementById('pay');
-        if (!dlg) return;
-        dlg.innerHTML = `
-          <h3 id="pay-title" style="margin-top:0;">${selectedPack.name} (${selectedPack.price})</h3>
-          <p style="color:var(--dim); margin-bottom:18px;">
-            Checkout integration baad mein connect kiya jaayega. Yeh ek local preview placeholder hai — koi real payment ya external redirect active nahi hai.
-          </p>
-          <div class="btn-row">
-            <button type="button" class="btn" id="pay-close">
-              <span class="ib">${iconSvg('check', 18)}</span>
-              <span>Theek hai</span>
-            </button>
-          </div>
-        `;
-        dlg.showModal();
-        document.getElementById('pay-close')?.addEventListener('click', () => dlg.close());
+        window.dispatchEvent(new CustomEvent('ak:open-checkout', { detail: selectedPack }));
       });
     }
   }
@@ -230,13 +244,15 @@ function bindViewInteractions(viewName) {
 function resolveRoute(rawHash) {
   const hash = (rawHash || '#home').replace(/^#/, '').toLowerCase() || 'home';
   if (HOME_ANCHORS.has(hash)) {
-    return { view: 'home', anchor: hash === 'home' ? null : hash, dock: hash === 'reels' ? 'reels' : hash === 'brands' ? 'brands' : 'home' };
+    const dock = hash === 'reels' ? 'reels' : hash === 'brands' ? 'brands' : 'home';
+    return { view: 'home', anchor: hash === 'home' ? null : hash === 'faq' ? 'sawaal' : hash, dock };
   }
   if (hash === 'skills' || hash === 'store') {
     return { view: 'skills', anchor: null, dock: 'skills' };
   }
   if (MYTH_ANCHORS.has(hash)) {
-    return { view: 'mythology', anchor: hash === 'mythology' ? null : hash, dock: 'mythology' };
+    const mappedAnchor = hash === 'skill' ? 'mskill' : hash === 'voice' ? 'awaaz' : hash === 'mythology' ? null : hash;
+    return { view: 'mythology', anchor: mappedAnchor, dock: 'mythology' };
   }
   if (hash === 'horror') {
     return { view: 'horror', anchor: null, dock: 'horror' };
@@ -248,12 +264,21 @@ function resolveRoute(rawHash) {
     return { view: 'horror-3d', anchor: hash === 'horror-3d' ? null : hash, dock: 'horror' };
   }
   if (LEGAL_ANCHORS.has(hash)) {
-    return { view: 'legal', anchor: hash, dock: 'home' };
+    return { view: 'legal', anchor: hash, dock: null };
   }
   return { view: 'home', anchor: null, dock: 'home' };
 }
 
 function renderRoute(forceReload = false) {
+  if (location.hash.startsWith('#order/')) {
+    const token = location.hash.slice('#order/'.length).trim();
+    document.getElementById('dock').hidden = true;
+    setActiveDock(null);
+    currentRenderedView = 'order';
+    renderOrderStatusView(token);
+    return;
+  }
+
   const { view, anchor, dock } = resolveRoute(location.hash);
   const main = document.getElementById('main');
   const subdock = document.getElementById('dock');
@@ -273,26 +298,29 @@ function renderRoute(forceReload = false) {
   };
 
   if (forceReload || currentRenderedView !== view) {
-    const updateDom = () => {
-      main.innerHTML = renderViewHtml();
-      currentRenderedView = view;
-      bindViewInteractions(view);
-    };
+    main.innerHTML = renderViewHtml();
+    currentRenderedView = view;
 
-    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.startViewTransition(updateDom);
+    // Move sticky #dock right below Mythology hero so it doesn't overlap content
+    if (view === 'mythology') {
+      const slot = document.getElementById('subdock-slot');
+      if (slot) slot.replaceWith(subdock);
+      subdock.hidden = false;
     } else {
-      updateDom();
+      subdock.hidden = true;
+      document.body.appendChild(subdock);
     }
+
+    bindViewInteractions(view);
+  } else {
+    subdock.hidden = view !== 'mythology';
   }
 
-  subdock.hidden = view !== 'mythology';
   setActiveDock(dock);
   if (view === 'mythology') {
-    setActiveSubDock(anchor || 'skill');
+    setActiveSubDock(anchor || 'mskill');
   }
 
-  // Scroll to target anchor or top
   requestAnimationFrame(() => {
     if (anchor) {
       const target = document.getElementById(anchor);
@@ -301,9 +329,7 @@ function renderRoute(forceReload = false) {
         return;
       }
     }
-    if (forceReload || !anchor) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   });
 }
 
@@ -312,22 +338,26 @@ function initScrollSpy() {
     'scroll',
     () => {
       if (currentRenderedView === 'home') {
-        const sections = [
-          { id: 'brands', nav: 'brands' },
-          { id: 'creators', nav: 'skills' },
-          { id: 'reels', nav: 'reels' },
-          { id: 'home-hero', nav: 'home' },
-        ];
         const y = window.scrollY + window.innerHeight * 0.35;
-        for (const s of sections) {
-          const el = document.getElementById(s.id);
-          if (el && el.offsetTop <= y) {
-            setActiveDock(s.nav);
-            break;
-          }
+        const sawaal = document.getElementById('sawaal');
+        const about = document.getElementById('about');
+        const brands = document.getElementById('brands');
+        const creators = document.getElementById('creators');
+        const reels = document.getElementById('reels');
+
+        if ((sawaal && sawaal.offsetTop <= y) || (about && about.offsetTop <= y)) {
+          setActiveDock('home');
+        } else if (brands && brands.offsetTop <= y) {
+          setActiveDock('brands');
+        } else if (creators && creators.offsetTop <= y) {
+          setActiveDock('skills');
+        } else if (reels && reels.offsetTop <= y) {
+          setActiveDock('reels');
+        } else {
+          setActiveDock('home');
         }
       } else if (currentRenderedView === 'mythology') {
-        const subs = ['caption', 'styles', 'voice', 'script', 'skill', 'reel'];
+        const subs = ['caption', 'styles', 'reel', 'awaaz', 'script', 'mskill'];
         const y = window.scrollY + window.innerHeight * 0.35;
         for (const id of subs) {
           const el = document.getElementById(id);

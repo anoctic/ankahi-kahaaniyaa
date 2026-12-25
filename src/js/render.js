@@ -13,30 +13,26 @@ import {
 import {
   iconSvg,
   brandLogoSvg,
-  blinkingEyesSvg,
   heroTitleSvg,
-  homeHeroArtSvg,
-  reelCoverSvg,
-  mythologyArtSvg,
-  horror2dArtSvg,
-  horror3dArtSvg,
+  displayTitleSvg,
+  footerWordmarkSvg,
   styleIconSvg,
 } from '../assets/art.js';
 
-export function renderChrome() {
+export function renderChrome(cfg = SITE_CONFIG) {
   const topbar = document.getElementById('topbar');
   topbar.innerHTML = `
     <div class="soc" aria-label="Social media links">
-      ${SITE_CONFIG.socials
+      ${cfg.socials
         .map(
           (s) =>
-            `<a class="${s.id === 'youtube' ? 'yt' : s.id === 'instagram' ? 'ig' : 'fb'}" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.label}">${iconSvg(s.id, 18)}</a>`
+            `<a class="${s.id === 'youtube' ? 'yt' : s.id === 'instagram' ? 'ig' : 'fb'}" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.label}">${iconSvg(s.id, 20)}</a>`
         )
         .join('')}
     </div>
-    <a class="brand-link" href="#home" aria-label="${SITE_CONFIG.brandName} Home">
+    <a class="brand-link" href="#home" aria-label="${cfg.brandName} Home">
       <span class="brand-logo-wrap">${brandLogoSvg(40)}</span>
-      <span class="brand-name-text">${SITE_CONFIG.brandName}</span>
+      <span class="brand-name-text">${cfg.brandName}</span>
     </a>
     <div class="tools" role="group" aria-label="Page controls">
       <button id="nav-back" type="button" aria-label="Pichhla page">${iconSvg('back', 18)}</button>
@@ -66,33 +62,32 @@ export function renderChrome() {
   const footer = document.getElementById('footer');
   footer.innerHTML = `
     <div class="wrap">
-      ${blinkingEyesSvg()}
-      <div class="foot-wordmark">${SITE_CONFIG.brandName}</div>
+      ${footerWordmarkSvg()}
       <div class="soc" style="justify-content:center; margin: 14px 0;">
-        ${SITE_CONFIG.socials
+        ${cfg.socials
           .map(
             (s) =>
-              `<a class="${s.id === 'youtube' ? 'yt' : s.id === 'instagram' ? 'ig' : 'fb'}" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.label}">${iconSvg(s.id, 18)}</a>`
+              `<a class="${s.id === 'youtube' ? 'yt' : s.id === 'instagram' ? 'ig' : 'fb'}" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.label}">${iconSvg(s.id, 22)}</a>`
           )
           .join('')}
       </div>
-      <div class="foot-links">
-        <a href="#home">Home</a>
+      <div class="fl">
         <a href="#reels">Reels</a>
-        <a href="#skills">Store</a>
+        <a href="#skills">Skill Store</a>
         <a href="#mythology">Mythology</a>
-        <a href="#horror">Horror</a>
+        <a href="#horror-2d">2D horror</a>
+        <a href="#horror-3d">3D horror</a>
         <a href="#brands">Brands</a>
-        <a href="#faq">FAQ</a>
+        <a href="#sawaal">Sawaal</a>
       </div>
-      <div class="foot-links">
+      <div class="fl" style="font-size:0.84rem; margin-top:8px;">
         <a href="#terms">Terms</a>
         <a href="#privacy">Privacy</a>
         <a href="#refund">Refund</a>
         <a href="#copyright">Copyright</a>
       </div>
-      <p style="color:var(--dim); font-size:0.86rem; margin: 14px 0 6px;">${SITE_CONFIG.copyright}</p>
-      <p style="color:var(--dim); opacity:0.75; font-size:0.78rem; max-width:60ch; margin:0 auto;">${SITE_CONFIG.disclaimer}</p>
+      <p style="color:var(--dim); font-size:0.85rem; margin: 14px 0 6px;">${cfg.copyright}</p>
+      <p style="color:var(--dim); opacity:0.75; font-size:0.78rem; max-width:60ch; margin:0 auto;">${cfg.disclaimer}</p>
     </div>
   `;
 }
@@ -101,29 +96,30 @@ function renderPosterCard(card) {
   return `
     <a class="poster" href="${card.href}" target="_blank" rel="noopener" aria-label="${card.title} (${card.part}) Instagram par dekhein">
       <div class="im">
-        ${reelCoverSvg(card)}
+        <img src="${card.cover}" alt="${card.title}" loading="lazy" />
         <span class="part-badge">${card.part}</span>
-        <span class="pl" aria-hidden="true">${iconSvg('play', 20)}</span>
-      </div>
-      <div class="meta">
-        <b>${card.title}</b>
-        <span>${card.views} views</span>
+        <div class="card-overlay">
+          <b>${card.title}</b>
+          <span>${card.views} views</span>
+        </div>
+        <span class="pl" aria-hidden="true">${iconSvg('play', 18)}</span>
       </div>
     </a>
   `;
 }
 
-export function renderHomeView() {
-  const { hero, reelsSection, creatorsTeaser, brandsSection, aboutSection, faq } = HOME_DATA;
+export function renderHomeView(data = HOME_DATA) {
+  const { hero, reelsSection, creatorsTeaser, brandsSection, aboutSection, faq } = data;
   return `
     <section class="hero" id="home-hero">
-      <div class="hero-bg">${homeHeroArtSvg()}</div>
+      <div class="hero-art">
+        <img src="${hero.image}" alt="Ankahi Kahaaniyaa horror aur mythology reels" />
+      </div>
       <div class="wrap">
         <div class="hero-tx">
-          ${blinkingEyesSvg()}
           <h1>${heroTitleSvg()}</h1>
           <p class="lead">${hero.subtext}</p>
-          <div class="btn-row">
+          <div class="btns">
             <a class="btn" href="${hero.primaryBtn.href}">
               <span class="ib">${iconSvg('play', 18)}</span>
               <span>${hero.primaryBtn.label}</span>
@@ -133,21 +129,12 @@ export function renderHomeView() {
               <span>${hero.secondaryBtn.label}</span>
             </a>
           </div>
-          <div class="hero-stats">
-            ${hero.stats
-              .map(
-                (st) =>
-                  `<a class="hero-stat-pill" href="${st.href}"><strong>${st.value}</strong><span>${st.label}</span></a>`
-              )
-              .join('')}
-          </div>
         </div>
       </div>
     </section>
 
-    <section class="sec reveal" id="reels" data-spy="reels">
+    <section class="sec reveal" id="reels">
       <div class="wrap">
-        ${blinkingEyesSvg()}
         <p class="eyebrow">${reelsSection.eyebrow}</p>
         <h2>${reelsSection.title}</h2>
         <p class="lead">${reelsSection.intro}</p>
@@ -164,8 +151,8 @@ export function renderHomeView() {
         ${reelsSection.mandirShelf.cards.map(renderPosterCard).join('')}
       </div>
 
-      <div class="wrap" style="margin-top:24px;">
-        <div class="btn-row">
+      <div class="wrap" style="margin-top:20px;">
+        <div class="btns">
           ${reelsSection.profileLinks
             .map(
               (p) =>
@@ -176,91 +163,80 @@ export function renderHomeView() {
       </div>
     </section>
 
-    <section class="sec reveal" id="creators" data-spy="skills">
+    <section class="sec reveal" id="creators">
       <div class="wrap">
-        <p class="eyebrow">${creatorsTeaser.eyebrow}</p>
-        <h2>${creatorsTeaser.title}</h2>
-        <p class="lead">${creatorsTeaser.text}</p>
-        <div class="portal-grid">
-          ${creatorsTeaser.cards
-            .map(
-              (c) => `
-            <a class="portal" href="${c.href}">
-              <div class="disc">
-                <span class="halo" aria-hidden="true"></span>
-                ${c.theme === 'myth' ? mythologyArtSvg() : horror3dArtSvg()}
-              </div>
-              <span class="badge-sticker ${c.theme === 'horror' ? 'red' : ''}">${c.badge}</span>
-              <h3 class="portal-label">${c.title}</h3>
+        <div class="sh">
+          <div>
+            <h2>${creatorsTeaser.title}</h2>
+          </div>
+          <div>
+            <p class="lead" style="margin-bottom:18px;">${creatorsTeaser.text}</p>
+            <a class="btn" href="${creatorsTeaser.btnHref}">
+              <span class="ib">${iconSvg('store', 18)}</span>
+              <span>${creatorsTeaser.btnLabel}</span>
             </a>
-          `
-            )
-            .join('')}
-        </div>
-        <div style="margin-top:34px; text-align:center;">
-          <a class="btn" href="${creatorsTeaser.btnHref}">
-            <span class="ib">${iconSvg('store', 18)}</span>
-            <span>${creatorsTeaser.btnLabel}</span>
-          </a>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="amber reveal" id="brands" data-spy="brands">
+    <section class="amber reveal" id="brands">
       <div class="wrap">
-        <h2>${brandsSection.title}</h2>
-        <div class="ank-grid">
-          ${brandsSection.stats
-            .map(
-              (s) => `
-            <div class="ank">
-              <b>${s.number}</b>
-              <span>${s.caption}</span>
+        <div class="br">
+          <div>
+            <h2>${brandsSection.title}</h2>
+            <div class="ank-stack">
+              ${brandsSection.stats
+                .map(
+                  (s) => `
+                <div class="ank">
+                  <b>${s.number}</b>
+                  <span>${s.caption}</span>
+                </div>
+              `
+                )
+                .join('')}
             </div>
-          `
-            )
-            .join('')}
-        </div>
-        <div class="brand-feats">
-          ${brandsSection.features
-            .map(
-              (f) => `
-            <div class="brand-feat-card">
-              <h4>${f.title}</h4>
-              <p>${f.desc}</p>
+          </div>
+          <div>
+            <div class="kaam">
+              ${brandsSection.features
+                .map(
+                  (f) => `
+                <div class="kaam-item">
+                  <h4>${f.title}</h4>
+                  <p>${f.desc}</p>
+                </div>
+              `
+                )
+                .join('')}
             </div>
-          `
-            )
-            .join('')}
-        </div>
-        <div class="btn-row">
-          <a class="btn dark" href="${brandsSection.primaryBtn.href}">
-            <span class="ib">${iconSvg('mail', 18)}</span>
-            <span>${brandsSection.primaryBtn.label}</span>
-          </a>
-          <a class="btn two" style="background:rgba(29,18,6,0.16); color:#1d1206; border-color:rgba(29,18,6,0.22);" href="${brandsSection.whatsappHref}" target="_blank" rel="noopener">
-            <span class="ib" style="background:#1d1206; color:#ffc61f;">${iconSvg('handshake', 18)}</span>
-            <span>WhatsApp par baat karein</span>
-          </a>
-          <button class="btn two" style="background:rgba(29,18,6,0.16); color:#1d1206; border-color:rgba(29,18,6,0.22);" type="button" data-copy-text="${SITE_CONFIG.email}">
-            <span class="ib" style="background:#1d1206; color:#ffc61f;">${iconSvg('copy', 18)}</span>
-            <span>Email copy karein</span>
-          </button>
+            <div class="btns">
+              <a class="btn dark" href="${brandsSection.primaryBtn.href}">
+                <span class="ib">${iconSvg('mail', 18)}</span>
+                <span>${brandsSection.primaryBtn.label}</span>
+              </a>
+              <button class="btn two" style="background:rgba(29,18,6,0.16); color:#1d1206; border-color:rgba(29,18,6,0.22);" type="button" data-copy-text="${SITE_CONFIG.email}">
+                <span class="ib" style="background:#1d1206; color:#ffc61f;">${iconSvg('copy', 18)}</span>
+                <span>${brandsSection.secondaryBtn.label}</span>
+              </button>
+            </div>
+            <p style="margin:14px 0 0; font-size:0.86rem; color:rgba(29,18,6,0.78);">${brandsSection.note}</p>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="sec reveal" id="about">
       <div class="wrap" style="text-align:center; max-width:680px;">
-        <div style="margin:0 auto 16px; width:72px;">${brandLogoSvg(72)}</div>
+        <div style="margin:0 auto 14px; width:68px;">${brandLogoSvg(68)}</div>
         <h2>${aboutSection.title}</h2>
         <p style="font: 500 1.15rem/1.6 var(--katha); color: var(--malai);">${aboutSection.text}</p>
       </div>
     </section>
 
-    <section class="sec reveal" id="faq">
+    <section class="sec reveal" id="sawaal">
       <div class="wrap">
-        <p class="eyebrow">AKSAR POOCHHE GAYE SAWAAL</p>
         <h2>Sawaal aur jawab</h2>
         <div class="faq">
           ${faq
@@ -279,33 +255,34 @@ export function renderHomeView() {
   `;
 }
 
-export function renderSkillsView() {
+export function renderSkillsView(data = STORE_DATA) {
   return `
-    <section class="sec" style="padding-top: calc(var(--head) + 34px);">
+    <section class="sec" style="padding-top: 28px;">
       <div class="wrap" style="text-align:center;">
-        ${blinkingEyesSvg()}
-        <p class="eyebrow">${STORE_DATA.eyebrow}</p>
-        <h2>${STORE_DATA.title}</h2>
-        <p class="lead" style="margin:0 auto 30px;">${STORE_DATA.subtitle}</p>
+        <div style="max-width:460px; margin:0 auto;">
+          <h1>${displayTitleSvg('Skill', 'Store', 'cream-gold', '0 0 680 170')}</h1>
+        </div>
+        <p class="lead" style="margin:0 auto 24px;">${data.subtitle}</p>
       </div>
 
       <div class="wrap">
-        <div class="portal-grid">
-          ${STORE_DATA.portals
+        <div class="portals">
+          ${data.portals
             .map(
               (p) => `
-            <a class="portal" href="${p.href}">
+            <a class="portal ${p.theme === 'myth' ? 'myth-portal' : 'horror-portal'}" href="${p.href}">
+              <span class="halo" aria-hidden="true"></span>
               <div class="disc">
-                <span class="halo" aria-hidden="true"></span>
-                ${p.theme === 'myth' ? mythologyArtSvg() : horror3dArtSvg()}
+                ${
+                  p.video
+                    ? `<video autoplay loop muted playsinline poster="${p.cover}"><source src="${p.video}" type="video/mp4" /></video>`
+                    : `<img src="${p.cover}" alt="${p.title}" />`
+                }
               </div>
-              <span class="badge-sticker ${p.theme === 'horror' ? 'red' : ''}">${p.badge}</span>
-              <h3 class="portal-label">${p.title}</h3>
-              <p class="lead" style="margin:0;">${p.desc}</p>
-              <span class="btn ${p.theme === 'horror' ? 'red' : ''}">
-                <span class="ib">${iconSvg('eye', 18)}</span>
-                <span>${p.btnLabel}</span>
-              </span>
+              <div class="cap">
+                ${displayTitleSvg(p.title, '', 'cream-gold', '0 0 580 165')}
+                <span class="patti ${p.theme === 'horror' ? 'laal' : ''}">${p.badge}</span>
+              </div>
             </a>
           `
             )
@@ -316,19 +293,15 @@ export function renderSkillsView() {
 
     <section class="sec reveal" id="jald">
       <div class="wrap">
-        <p class="eyebrow">AAGAMI SKILLS</p>
-        <h2>Jald aa rahe hain</h2>
-        <div class="moon-grid">
-          ${STORE_DATA.comingSoon
+        <h2>${data.comingSoonTitle}</h2>
+        <div class="moons">
+          ${data.comingSoon
             .map(
               (m) => `
             <button type="button" class="moon" data-soon="${m.id}">
-              <div>
-                <span class="badge-sticker" style="font-size:0.72rem; margin-bottom:6px;">${m.badge}</span>
-                <h3 style="margin:0 0 4px;">${m.title}</h3>
-                <p style="margin:0; color:var(--dim); font-size:0.9rem;">${m.desc}</p>
-              </div>
-              <span class="moon-eye" aria-hidden="true">${iconSvg('eye', 20)}</span>
+              <span class="moon-disc" aria-hidden="true">${iconSvg(m.icon, 34)}</span>
+              <b>${m.title}</b>
+              <span>${m.desc}</span>
             </button>
           `
             )
@@ -336,20 +309,36 @@ export function renderSkillsView() {
         </div>
       </div>
     </section>
+
+    <section class="sec reveal" id="request">
+      <div class="wrap" style="text-align:center; max-width:620px;">
+        <h3>${data.requestTitle}</h3>
+        <p class="lead" style="margin:0 auto 18px;">${data.requestText}</p>
+        <a class="btn two" href="${data.requestHref}" target="_blank" rel="noopener">
+          <span class="ib">${iconSvg('instagram', 18)}</span>
+          <span>${data.requestBtn}</span>
+        </a>
+      </div>
+    </section>
   `;
 }
 
-export function renderMythologyView() {
-  const m = MYTHOLOGY_DATA;
+export function renderMythologyView(data = MYTHOLOGY_DATA) {
+  const m = data;
   return `
-    <section class="hero" id="myth-hero">
-      <div class="hero-bg">${mythologyArtSvg()}</div>
+    <section class="mh" id="myth-hero">
+      <div class="hero-art">
+        <video autoplay loop muted playsinline poster="${m.hero.poster}">
+          <source src="${m.hero.video}" type="video/mp4" />
+        </video>
+        <button type="button" class="rok" aria-label="Hero video rokein ya chalayein">${iconSvg('pause', 18)}</button>
+      </div>
       <div class="wrap">
-        <div class="hero-tx">
-          <span class="badge-sticker">${m.hero.badge}</span>
-          <h2>${m.hero.title}</h2>
+        <div class="tx-b">
+          <h1>${displayTitleSvg('Mythology', '', 'cream-gold', '0 0 680 170')}</h1>
+          <span class="patti">${m.hero.badge}</span>
           <p class="lead">${m.hero.subtitle}</p>
-          <div class="btn-row">
+          <div class="btns">
             <button type="button" class="btn" data-download="${m.hero.primaryBtn.filename}">
               <span class="ib">${iconSvg('download', 18)}</span>
               <span>${m.hero.primaryBtn.label}</span>
@@ -363,32 +352,33 @@ export function renderMythologyView() {
       </div>
     </section>
 
-    <section class="sec reveal" id="reel" data-sub-spy="reel">
-      <div class="wrap">
-        <p class="eyebrow">NAMOONA REELS</p>
-        <h2>Dekhiye kaisa lagta hai</h2>
-      </div>
-      <div class="fan-row">
-        ${m.fanReels
-          .map(
-            (r) => `
-          <a class="fan-card" href="${r.href}" target="_blank" rel="noopener" aria-label="${r.title}">
-            ${reelCoverSvg(r)}
-          </a>
-        `
-          )
-          .join('')}
-      </div>
-    </section>
+    <div id="subdock-slot"></div>
 
-    <section class="sec reveal" id="skill" data-sub-spy="skill">
-      <div class="wrap">
-        <p class="eyebrow">FREE CLAUDE SKILL</p>
-        <h2>${m.skillSection.title}</h2>
-        <p class="lead">${m.skillSection.subtitle}</p>
+    <div class="fan" id="reel">
+      ${m.fanReels
+        .map(
+          (r, i) => `
+        <a href="${r.href}" target="_blank" rel="noopener" style="--k:${i - 2};" aria-label="${r.title}">
+          <img src="${r.cover}" alt="${r.title}" loading="lazy" />
+        </a>
+      `
+        )
+        .join('')}
+    </div>
 
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:28px; align-items:center;">
+    <section class="sec reveal" id="mskill">
+      <div class="wrap">
+        <div class="two-c">
+          <div class="reel">
+            <video autoplay loop muted playsinline poster="${m.skillSection.poster}">
+              <source src="${m.skillSection.video}" type="video/mp4" />
+            </video>
+            <button type="button" class="rok" aria-label="Sample video rokein ya chalayein">${iconSvg('pause', 18)}</button>
+          </div>
           <div>
+            <p class="eyebrow">FREE CLAUDE SKILL</p>
+            <h2>${m.skillSection.title}</h2>
+            <p class="lead">${m.skillSection.subtitle}</p>
             <ul class="checklist">
               ${m.skillSection.checklist.map((item) => `<li>${item}</li>`).join('')}
             </ul>
@@ -397,15 +387,9 @@ export function renderMythologyView() {
               <span>ZIP Download karein</span>
             </button>
           </div>
-          <div style="display:flex; justify-content:center;">
-            <div class="sample-916" id="myth-sample">
-              <button type="button" class="rok" aria-label="Sample animation rokein ya chalayein">${iconSvg('pause', 18)}</button>
-              ${mythologyArtSvg()}
-            </div>
-          </div>
         </div>
 
-        <div class="steps-3" style="margin-top:32px;">
+        <div class="steps-3" style="margin-top:34px;">
           ${m.skillSection.steps
             .map(
               (s) => `
@@ -421,7 +405,7 @@ export function renderMythologyView() {
       </div>
     </section>
 
-    <section class="sec reveal" id="script" data-sub-spy="script">
+    <section class="sec reveal" id="script">
       <div class="wrap">
         <p class="eyebrow">${m.step1.eyebrow}</p>
         <h2>${m.step1.title}</h2>
@@ -429,7 +413,7 @@ export function renderMythologyView() {
         <div class="kagaz">
           <pre id="p-script"></pre>
         </div>
-        <div class="btn-row" style="margin-top:16px;">
+        <div class="btns" style="margin-top:16px;">
           <button type="button" class="btn" data-copy-target="p-script">
             <span class="ib">${iconSvg('copy', 18)}</span>
             <span>Script Prompt copy karein</span>
@@ -438,7 +422,7 @@ export function renderMythologyView() {
       </div>
     </section>
 
-    <section class="sec reveal" id="voice" data-sub-spy="voice">
+    <section class="sec reveal" id="awaaz">
       <div class="wrap">
         <p class="eyebrow">${m.step2.eyebrow}</p>
         <h2>${m.step2.title}</h2>
@@ -449,7 +433,7 @@ export function renderMythologyView() {
             .join('')}
         </div>
         <textarea id="labtext" class="field-textarea" aria-label="ElevenLabs voiceover script">${m.step2.defaultText}</textarea>
-        <div class="btn-row" style="margin-top:14px;">
+        <div class="btns" style="margin-top:14px;">
           <button type="button" class="btn" data-copy-input="labtext">
             <span class="ib">${iconSvg('copy', 18)}</span>
             <span>Voice Script copy karein</span>
@@ -469,7 +453,7 @@ export function renderMythologyView() {
         <div class="kagaz">
           <pre id="p-master"></pre>
         </div>
-        <div class="btn-row" style="margin-top:16px;">
+        <div class="btns" style="margin-top:16px;">
           <button type="button" class="btn" data-copy-target="p-master">
             <span class="ib">${iconSvg('copy', 18)}</span>
             <span>Master Prompt copy karein</span>
@@ -478,7 +462,7 @@ export function renderMythologyView() {
       </div>
     </section>
 
-    <section class="sec reveal" id="styles" data-sub-spy="styles">
+    <section class="sec reveal" id="styles">
       <div class="wrap">
         <p class="eyebrow">12 BHARATIYA ART STYLES</p>
         <h2>Apna style chuniye</h2>
@@ -498,7 +482,7 @@ export function renderMythologyView() {
         <div class="kagaz">
           <pre id="stp"></pre>
         </div>
-        <div class="btn-row" style="margin-top:16px;">
+        <div class="btns" style="margin-top:16px;">
           <button type="button" class="btn" data-copy-target="stp">
             <span class="ib">${iconSvg('copy', 18)}</span>
             <span>Style Code copy karein</span>
@@ -507,21 +491,21 @@ export function renderMythologyView() {
       </div>
     </section>
 
-    <section class="sec reveal" id="caption" data-sub-spy="caption">
+    <section class="sec reveal" id="caption">
       <div class="wrap">
         <p class="eyebrow">${m.caption.eyebrow}</p>
         <h2>${m.caption.title}</h2>
         <div class="kagaz">
           <pre id="p-caption">${m.caption.template}</pre>
         </div>
-        <div class="btn-row" style="margin-top:16px;">
+        <div class="btns" style="margin-top:16px;">
           <button type="button" class="btn" data-copy-target="p-caption">
             <span class="ib">${iconSvg('copy', 18)}</span>
             <span>Caption copy karein</span>
           </button>
         </div>
 
-        <div class="moon-grid" style="margin-top:34px;">
+        <div class="steps-3" style="margin-top:34px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
           ${m.notes
             .map(
               (n) => `
@@ -538,7 +522,6 @@ export function renderMythologyView() {
 
     <section class="sec reveal" id="zaroori">
       <div class="wrap">
-        <p class="eyebrow">MADAD AUR TIPS</p>
         <h2>Zaroori baatein</h2>
         <div class="faq">
           ${m.troubleshooting
@@ -557,15 +540,17 @@ export function renderMythologyView() {
   `;
 }
 
-export function renderHorrorChooserView() {
-  const { left, right } = HORROR_CHOOSER_DATA;
+export function renderHorrorChooserView(data = HORROR_CHOOSER_DATA) {
+  const { left, right } = data;
   return `
     <section class="split">
-      <a class="split-half" href="${left.href}" style="background: linear-gradient(155deg, #101d47, #070a1a);">
-        <div class="split-bg">${horror2dArtSvg()}</div>
-        <div class="split-content">
-          <span class="badge-sticker">${left.badge}</span>
-          <h2 class="split-title">${left.title}</h2>
+      <a class="half d2" href="${left.href}">
+        <video autoplay loop muted playsinline poster="${left.poster}">
+          <source src="${left.video}" type="video/mp4" />
+        </video>
+        <div class="cap">
+          <span class="patti">${left.badge}</span>
+          <div style="max-width:260px;">${displayTitleSvg('2D', '', 'gold-cream', '0 0 320 165')}</div>
           <p class="lead">${left.subtitle}</p>
           <span class="btn">
             <span class="ib">${iconSvg('eye', 18)}</span>
@@ -574,11 +559,11 @@ export function renderHorrorChooserView() {
         </div>
       </a>
 
-      <a class="split-half" href="${right.href}" style="background: linear-gradient(155deg, #2d090a, #070a1a);">
-        <div class="split-bg">${horror3dArtSvg()}</div>
-        <div class="split-content">
-          <span class="badge-sticker red">${right.badge}</span>
-          <h2 class="split-title">${right.title}</h2>
+      <a class="half d3" href="${right.href}">
+        <img src="${right.cover}" alt="3D Horror" />
+        <div class="cap">
+          <span class="patti laal">${right.badge}</span>
+          <div style="max-width:260px;">${displayTitleSvg('3D', '', '3d-red', '0 0 320 165')}</div>
           <p class="lead">${right.subtitle}</p>
           <span class="btn red">
             <span class="ib">${iconSvg('eye', 18)}</span>
@@ -590,38 +575,34 @@ export function renderHorrorChooserView() {
   `;
 }
 
-export function renderHorror2DView() {
-  const h = HORROR_2D_DATA;
+export function renderHorror2DView(data = HORROR_2D_DATA) {
+  const h = data;
   return `
-    <div class="bats-layer" aria-hidden="true">
-      <svg class="bat" style="top:14%; animation-delay:0s;" width="38" height="20" viewBox="0 0 40 20"><path d="M20 12 Q12 2 2 8 Q10 14 14 18 L20 14 L26 18 Q30 14 38 8 Q28 2 20 12 Z" fill="currentColor"/></svg>
-      <svg class="bat" style="top:28%; animation-delay:4.5s;" width="28" height="16" viewBox="0 0 40 20"><path d="M20 12 Q12 2 2 8 Q10 14 14 18 L20 14 L26 18 Q30 14 38 8 Q28 2 20 12 Z" fill="currentColor"/></svg>
-      <svg class="bat" style="top:46%; animation-delay:8s;" width="32" height="18" viewBox="0 0 40 20"><path d="M20 12 Q12 2 2 8 Q10 14 14 18 L20 14 L26 18 Q30 14 38 8 Q28 2 20 12 Z" fill="currentColor"/></svg>
-    </div>
-
-    <section class="sec" style="padding-top: calc(var(--head) + 34px);">
-      <div class="wrap" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:34px; align-items:center;">
-        <div style="display:flex; justify-content:center;">
-          <div class="sample-916" id="d2-sample">
-            <button type="button" class="rok" aria-label="Sample animation rokein ya chalayein">${iconSvg('pause', 18)}</button>
-            ${horror2dArtSvg()}
+    <section class="sec" style="padding-top: 28px;">
+      <div class="wrap">
+        <div class="two-c">
+          <div class="reel">
+            <video autoplay loop muted playsinline poster="${h.hero.poster}">
+              <source src="${h.hero.video}" type="video/mp4" />
+            </video>
+            <button type="button" class="rok" aria-label="Sample video rokein ya chalayein">${iconSvg('pause', 18)}</button>
           </div>
-        </div>
-        <div>
-          <span class="badge-sticker">${h.hero.badge}</span>
-          <h2>${h.hero.title}</h2>
-          <p class="lead">${h.hero.subtitle}</p>
-          <div class="btn-row">
-            <button type="button" class="btn" data-download="${h.hero.primaryBtn.filename}">
-              <span class="ib">${iconSvg('download', 18)}</span>
-              <span>${h.hero.primaryBtn.label}</span>
-            </button>
-            <a class="btn two" href="${h.hero.secondaryBtn.href}">
-              <span class="ib">${iconSvg('eye', 18)}</span>
-              <span>${h.hero.secondaryBtn.label}</span>
-            </a>
+          <div>
+            <h1>${displayTitleSvg('2D', 'Horror', 'gold-cream', '0 0 680 170')}</h1>
+            <span class="patti">${h.hero.badge}</span>
+            <p class="lead">${h.hero.subtitle}</p>
+            <div class="btns">
+              <button type="button" class="btn" data-download="${h.hero.primaryBtn.filename}">
+                <span class="ib">${iconSvg('download', 18)}</span>
+                <span>${h.hero.primaryBtn.label}</span>
+              </button>
+              <a class="btn two" href="${h.hero.secondaryBtn.href}">
+                <span class="ib">${iconSvg('eye', 18)}</span>
+                <span>${h.hero.secondaryBtn.label}</span>
+              </a>
+            </div>
+            <p style="color:var(--dim); font-size:0.86rem; margin-top:14px;">${h.hero.sampleCaption}</p>
           </div>
-          <p style="color:var(--dim); font-size:0.86rem; margin-top:14px;">${h.hero.sampleCaption}</p>
         </div>
       </div>
     </section>
@@ -637,8 +618,7 @@ export function renderHorror2DView() {
 
     <section class="sec reveal">
       <div class="wrap">
-        <p class="eyebrow">SHURU KAISE KAREIN</p>
-        <h2>Teen aasan kadam</h2>
+        <h2>Claude mein kaise jodein</h2>
         <div class="steps-3">
           ${h.setupSteps
             .map(
@@ -657,91 +637,84 @@ export function renderHorror2DView() {
   `;
 }
 
-export function renderHorror3DView() {
-  const h = HORROR_3D_DATA;
-  const defaultPack = h.packs[1];
+export function renderHorror3DView(data = HORROR_3D_DATA) {
+  const h = data;
+  const defaultPack = h.packs[0]; // ₹499 preselected first
   return `
-    <section class="hero" id="d3-hero">
-      <div class="hero-bg">${horror3dArtSvg()}</div>
+    <section class="ph" id="d3-hero">
+      <div class="hero-art">
+        <img src="${h.hero.cover}" alt="3D Horror" />
+      </div>
       <div class="wrap">
-        <div class="hero-tx">
-          <span class="badge-sticker red">${h.hero.badge}</span>
-          <h2>${h.hero.title}</h2>
+        <div class="tx-b">
+          <h1>${displayTitleSvg('3D', 'Horror', '3d-red', '0 0 680 170')}</h1>
+          <span class="patti laal">${h.hero.badge}</span>
           <p class="lead">${h.hero.subtitle}</p>
-          <div class="btn-row">
-            <a class="btn red" href="${h.hero.primaryBtn.href}">
-              <span class="ib">${iconSvg('store', 18)}</span>
-              <span>${h.hero.primaryBtn.label}</span>
-            </a>
-            <a class="btn two" href="${h.hero.secondaryBtn.href}">
-              <span class="ib">${iconSvg('play', 18)}</span>
-              <span>${h.hero.secondaryBtn.label}</span>
-            </a>
-          </div>
         </div>
       </div>
     </section>
 
     <section class="sec reveal" id="packs">
       <div class="wrap">
-        <p class="eyebrow">PACK CHUNIYE</p>
         <h2>Teen packs</h2>
-        <div class="packs-row" role="radiogroup" aria-label="3D Horror Packs">
-          ${h.packs
-            .map(
-              (pk, idx) => `
-            <button type="button" class="pk" role="radio" aria-checked="${idx === 1 ? 'true' : 'false'}" data-pack-idx="${idx}">
-              <span class="claw-slash" aria-hidden="true">
-                <svg width="34" height="34" viewBox="0 0 36 36"><path d="M6 8 L28 30 M14 5 L32 23 M4 16 L20 32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
-              </span>
-              <div>
-                <span style="font:700 0.72rem/1 var(--btn); color:var(--dim); text-transform:uppercase;">${pk.tag}</span>
-                <h3 style="margin:6px 0 0;">${pk.name}</h3>
-              </div>
-              <div class="pk-price">${pk.price}</div>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
+        <div class="packgrid">
+          <div class="packs" role="radiogroup" aria-label="3D Horror Packs">
+            ${h.packs
+              .map(
+                (pk, idx) => `
+              <button type="button" class="pk" role="radio" aria-checked="${idx === 0 ? 'true' : 'false'}" data-pack-idx="${idx}">
+                <img src="${pk.cover}" alt="${pk.name}" />
+                <div>
+                  <span style="font:700 0.72rem/1 var(--btn); color:var(--dim); text-transform:uppercase;">${pk.tag}</span>
+                  <h3 style="margin:4px 0 0;">${pk.name}</h3>
+                </div>
+                <div class="pk-price">${pk.priceText}</div>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
 
-        <div class="pack-detail-panel" id="pack-detail">
-          <h3 id="pd-title">${defaultPack.name} — ${defaultPack.price}</h3>
-          <p id="pd-desc" class="lead" style="margin-bottom:12px;">${defaultPack.desc}</p>
-          <ul class="checklist" id="pd-list">
-            ${defaultPack.features.map((f) => `<li>${f}</li>`).join('')}
-          </ul>
-          <button type="button" class="btn red" id="buy-pack-btn">
-            <span class="ib">${iconSvg('store', 18)}</span>
-            <span id="buy-pack-label">Abhi khareedein (${defaultPack.price})</span>
-          </button>
+          <div class="pd" id="pack-detail">
+            <h3 id="pd-title">${defaultPack.name} — ${defaultPack.priceText}</h3>
+            <p id="pd-desc" class="lead" style="margin-bottom:12px;">${defaultPack.desc}</p>
+            <ul class="checklist" id="pd-list">
+              ${defaultPack.features.map((f) => `<li>${f}</li>`).join('')}
+            </ul>
+            <button type="button" class="btn" id="buy-pack-btn">
+              <span class="ib">${iconSvg('store', 18)}</span>
+              <span id="buy-pack-label">Abhi khareedein, ${defaultPack.priceText}</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="sec reveal" id="sample-3d">
-      <div class="wrap" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:34px; align-items:center;">
-        <div style="display:flex; justify-content:center;">
-          <div class="sample-916" id="d3-sample">
-            <button type="button" class="rok" aria-label="Sample animation rokein ya chalayein">${iconSvg('pause', 18)}</button>
-            ${horror3dArtSvg()}
+      <div class="wrap">
+        <div class="two-c">
+          <div class="reel chau">
+            <video autoplay loop muted playsinline poster="${h.samplePoster}">
+              <source src="${h.sampleVideo}" type="video/mp4" />
+            </video>
+            <button type="button" class="rok" aria-label="Sample video rokein ya chalayein">${iconSvg('pause', 18)}</button>
           </div>
-        </div>
-        <div>
-          <h2>${h.sampleTitle}</h2>
-          <p class="lead">${h.sampleSubtitle}</p>
-          <div style="display:grid; gap:12px;">
-            ${h.timeline
-              .map(
-                (t) => `
-              <div class="step-card">
-                <span style="color:var(--sona); font:700 0.82rem/1 var(--btn);">${t.time}</span>
-                <h3 style="margin:4px 0;">${t.title}</h3>
-                <p style="margin:0; color:var(--dim); font-size:0.92rem;">${t.desc}</p>
-              </div>
-            `
-              )
-              .join('')}
+          <div>
+            <h2>${h.sampleTitle}</h2>
+            <p class="lead">${h.sampleSubtitle}</p>
+            <h3 style="margin-top:24px;">${h.timelineTitle}</h3>
+            <ol class="samay">
+              ${h.timeline
+                .map(
+                  (t) => `
+                <li>
+                  <b>${t.time} — ${t.title}</b>
+                  <span style="color:var(--dim); font-size:0.92rem;">${t.desc}</span>
+                </li>
+              `
+                )
+                .join('')}
+            </ol>
           </div>
         </div>
       </div>
@@ -786,25 +759,21 @@ export function renderHorror3DView() {
   `;
 }
 
-export function renderLegalView() {
+export function renderLegalView(data = LEGAL_DATA) {
   return `
-    <section class="sec" style="padding-top: calc(var(--head) + 38px);">
-      <div class="wrap" style="max-width:780px;">
-        <p class="eyebrow">NIYAM AUR POLICY</p>
-        <h2>Legal &amp; Policies</h2>
-        <div style="display:grid; gap:26px; margin-top:26px;">
-          ${LEGAL_DATA.sections
-            .map(
-              (s) => `
-            <article id="${s.id}" class="step-card" style="scroll-margin-top:90px;">
-              <h3>${s.title}</h3>
-              <p style="color:var(--sona); font-size:0.82rem; margin:0 0 10px;">${s.updated}</p>
-              <p style="margin:0; color:var(--dim);">${s.body}</p>
-            </article>
-          `
-            )
-            .join('')}
-        </div>
+    <section class="sec">
+      <div class="legal-plain">
+        <h1>${displayTitleSvg('Legal &', 'Policies', 'cream-gold', '0 0 680 170')}</h1>
+        ${data.sections
+          .map(
+            (s) => `
+          <article id="${s.id}">
+            <h2>${s.title}</h2>
+            <p>${s.body}</p>
+          </article>
+        `
+          )
+          .join('')}
       </div>
     </section>
   `;

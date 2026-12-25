@@ -1,16 +1,16 @@
 /**
- * Ambient Shader Sky (#bg) + Floating Ember Particles (#bg2)
- * Adapts color mood per active view while respecting prefers-reduced-motion.
+ * Ambient Starfield, Floating Embers & Background Blinking Eyes (#bg2)
+ * Adapts palette per active view and respects prefers-reduced-motion.
  */
 
 const PALETTES = {
-  home: { bg: '#070a1a', ember: 'rgba(255, 165, 48, 0.72)' },
-  skills: { bg: '#09091e', ember: 'rgba(255, 198, 31, 0.75)' },
-  mythology: { bg: '#16091e', ember: 'rgba(255, 145, 36, 0.8)' },
-  horror: { bg: '#0d0612', ember: 'rgba(255, 58, 28, 0.75)' },
-  'horror-2d': { bg: '#0b132b', ember: 'rgba(253, 224, 71, 0.65)' },
-  'horror-3d': { bg: '#180609', ember: 'rgba(255, 58, 28, 0.82)' },
-  legal: { bg: '#070a1a', ember: 'rgba(179, 187, 220, 0.45)' },
+  home: { ember: 'rgba(255, 168, 48, 0.78)', eye: '#ffe14a', eyes: true },
+  skills: { ember: 'rgba(255, 198, 31, 0.82)', eye: '#ffe14a', eyes: true },
+  mythology: { ember: 'rgba(255, 145, 36, 0.84)', eye: '#ffd447', eyes: true },
+  horror: { ember: 'rgba(255, 58, 28, 0.78)', eye: '#ff3a22', eyes: true },
+  'horror-2d': { ember: 'rgba(253, 224, 71, 0.65)', eye: '#ffe14a', eyes: true },
+  'horror-3d': { ember: 'rgba(255, 58, 28, 0.85)', eye: '#ff3a22', eyes: true },
+  legal: { ember: 'rgba(179, 187, 220, 0.4)', eye: '#ffe14a', eyes: false },
 };
 
 let currentView = 'home';
@@ -27,13 +27,28 @@ export function initBackground() {
 
   let w = 0;
   let h = 0;
-  const particles = Array.from({ length: 34 }, () => ({
+
+  const stars = Array.from({ length: 70 }, () => ({
     x: Math.random(),
     y: Math.random(),
-    r: 1.2 + Math.random() * 2.4,
-    vy: 0.00035 + Math.random() * 0.0006,
+    r: 0.6 + Math.random() * 1.4,
+    phase: Math.random() * Math.PI * 2,
+  }));
+
+  const embers = Array.from({ length: 32 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1.3 + Math.random() * 2.5,
+    vy: 0.00035 + Math.random() * 0.00055,
     vx: (Math.random() - 0.5) * 0.00025,
-    alpha: 0.25 + Math.random() * 0.65,
+    alpha: 0.28 + Math.random() * 0.65,
+  }));
+
+  // Max 3 pairs of blinking background eyes
+  const bgEyes = Array.from({ length: 3 }, (_, i) => ({
+    x: 0.12 + Math.random() * 0.76,
+    y: 0.15 + Math.random() * 0.72,
+    t: i * 1.8,
   }));
 
   function resize() {
@@ -43,11 +58,23 @@ export function initBackground() {
   resize();
   window.addEventListener('resize', resize);
 
+  let frameCount = 0;
   function tick() {
+    frameCount += 0.02;
     ctx.clearRect(0, 0, w, h);
     const pal = PALETTES[currentView] || PALETTES.home;
 
-    for (const p of particles) {
+    // Stars
+    for (const s of stars) {
+      const tw = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(frameCount + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(237, 240, 252, ${tw})`;
+      ctx.fill();
+    }
+
+    // Floating embers
+    for (const p of embers) {
       if (!reduced) {
         p.y -= p.vy;
         p.x += p.vx;
@@ -59,18 +86,44 @@ export function initBackground() {
         if (p.x > 1) p.x = 0;
       }
 
-      const px = p.x * w;
-      const py = p.y * h;
       ctx.beginPath();
-      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
       ctx.fillStyle = pal.ember;
       ctx.globalAlpha = p.alpha;
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 12;
       ctx.shadowColor = pal.ember;
       ctx.fill();
     }
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
+
+    // Random blinking background eyes in empty space
+    if (pal.eyes && !reduced) {
+      for (const e of bgEyes) {
+        e.t += 0.012;
+        if (e.t > 7) {
+          e.t = 0;
+          e.x = 0.08 + Math.random() * 0.84;
+          e.y = 0.14 + Math.random() * 0.72;
+        }
+        const vis = e.t < 3.2 ? Math.sin((e.t / 3.2) * Math.PI) : 0;
+        if (vis > 0.05) {
+          const ex = e.x * w;
+          const ey = e.y * h;
+          ctx.save();
+          ctx.globalAlpha = vis * 0.55;
+          ctx.fillStyle = pal.eye;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = pal.eye;
+          ctx.beginPath();
+          ctx.ellipse(ex - 11, ey, 4.5, 2.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(ex + 11, ey, 4.5, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
     if (!reduced) requestAnimationFrame(tick);
   }
 
