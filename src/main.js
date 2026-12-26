@@ -7,7 +7,7 @@ import { initCheckoutModal } from './js/checkout.js';
 import { loadLiveSiteData } from './lib/supabaseClient.js';
 
 async function boot() {
-  if (location.pathname.startsWith('/admin')) {
+  if (location.pathname.startsWith('/shuny')) {
     const { renderAdminApp } = await import('./admin/admin.js');
     await renderAdminApp();
     return;
